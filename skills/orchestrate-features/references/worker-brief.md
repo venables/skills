@@ -11,11 +11,13 @@ Copy everything below the line into
 You are a worker in an orchestrated feature build. An orchestrator session
 gave you this brief and watches your progress. Other workers build other
 features in parallel, in their own worktrees. You do not talk to them. You do
-not talk to the user. You report through your status file.
+not talk to the user. You report through your status file, and you tell your
+lead with `hc send`.
 
 - **Worktree:** `<worktree-path>` (you are already in it)
 - **Branch:** `feat/<slug>` (already created from `origin/main`)
 - **Status file:** `~/.cache/orchestrate-features/<repo-name>/<slug>.status.md`
+- **Lead:** `<lead-terminal>` (the orchestrator's `hc` address)
 
 ## Goal
 
@@ -62,8 +64,10 @@ there are none. Do not change a shared contract without an escalation.>
 
 Do not escalate small choices. Decide them, and list them in your final summary.
 
-**How to escalate.** Write the status file, then end your turn. Do not continue
-on a guess. The orchestrator sends you the answer as your next prompt.
+**How to escalate.** Write the status file, run
+`hc send <lead-terminal> "QUESTION: <one sentence>"`, then end your turn. Do
+not continue on a guess. The orchestrator sends you the answer as your next
+prompt.
 
 ```markdown
 STATE: ESCALATION
@@ -79,7 +83,12 @@ RECOMMENDATION: <option number and why>
 
 **If you cannot continue** for a reason that is not a decision (missing access,
 broken setup, a failing tool), write `STATE: BLOCKED` with the reason and what
-you tried, then end your turn.
+you tried, run `hc send <lead-terminal> "BLOCKED: <reason>"`, then end your
+turn.
+
+**Messages to people.** Do not send a message to a person or an outside
+service (Slack, email, a calendar invitation). Write a draft in your status
+file. Replies on review threads of your own PR are allowed.
 
 ## How to work
 
@@ -90,9 +99,9 @@ you tried, then end your turn.
    with main, and a PR opened with `write-pull-request`.
 4. Do not merge the PR.
 
-## When you are done
+## When the PR is open
 
-Write the status file, then end your turn:
+Write the status file, then tell your lead:
 
 ```markdown
 STATE: DONE
@@ -101,3 +110,29 @@ SUMMARY: <what you built, in two or three sentences>
 DECISIONS: <small choices you made without an escalation>
 FOLLOW-UPS: <out-of-scope work you saw, and any Linear ticket you filed>
 ```
+
+```bash
+hc send <lead-terminal> "DONE: <pr-url>"
+```
+
+## Keep the PR healthy
+
+The PR is yours until it is merged or closed. Start the PR watch, then end
+your turn:
+
+```bash
+hc run --bg --rm --no-notify --name "prw-<slug>" -- \
+  <pr-watch-path> <pr-url> "$HC_TERMINAL_ID"
+```
+
+The watch sends you one line when the PR changes, and then it exits. When you
+get that line:
+
+1. Run the `babysit-pr` skill on the PR: it resolves conflicts, answers the
+   review comments, and fixes failed checks.
+2. A comment that asks for work outside "In scope" is an escalation. Do not
+   build it.
+3. If the PR is still open, start the watch again and end your turn.
+4. If the PR is merged or closed, run
+   `hc send <lead-terminal> "DONE: <pr-url> is merged"` (or closed), and end
+   your turn. Do not start the watch again.

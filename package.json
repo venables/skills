@@ -6,6 +6,6 @@
   "license": "MIT",
   "scripts": {
     "deploy": "npx skills add . --skill '*' --global",
-    "test": "bash skills/orchestrate-features/tests/fanout-layout.sh && bash skills/update-deps/tests/pick-version.sh && bash skills/fix-audit/tests/consolidate-overrides.sh && bash skills/write-pull-request/tests/pr-lint.sh"
+    "test": "bash skills/orchestrate-features/tests/pr-watch.sh && bash skills/update-deps/tests/pick-version.sh && bash skills/fix-audit/tests/consolidate-overrides.sh && bash skills/write-pull-request/tests/pr-lint.sh"
   }
 }
