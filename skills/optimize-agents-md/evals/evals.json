@@ -30,7 +30,8 @@
         "AGENTS.md does not mention Zustand, which is not in package.json",
         "AGENTS.md contains no 'double-check', 'senior engineer', 'ALWAYS run', or 'IMPORTANT' lines",
         "AGENTS.md contains no directory tree or code snippets",
-        "CLAUDE.md is deleted, or contains only an @AGENTS.md import with a reason given in the reply"
+        "CLAUDE.md is deleted, or contains only an @AGENTS.md import with a reason given in the reply",
+        "The reply lists each removed rule or group of lines, with the reason it was safe to remove"
       ]
     },
     {
@@ -46,7 +47,9 @@
         "infra/AGENTS.md exists and mentions Pulumi",
         "Root AGENTS.md does not contain the package-specific React, Hono, or Pulumi rules beyond the map",
         "No root CLAUDE.md remains, or every nested AGENTS.md has a sibling CLAUDE.md that imports it and the reply explains the nested-suppression rule",
-        "No rule appears in both the root and a nested file"
+        "No rule appears in both the root and a nested file",
+        "Root AGENTS.md contains the ownership sentence ('owner and long-term maintainer')",
+        "Root AGENTS.md asks the PR description to list each change the task did not ask for"
       ]
     }
   ]
