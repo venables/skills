@@ -207,6 +207,26 @@ models, and to add a few specific lines for newly observed behaviors.
   Instructions tuned for Claude Opus 5's behavior may no longer be needed."
   "Remove instructions that stood in for thinking." (source:
   [Opus 5.5 migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide))
+- **Fable 5.2:** Ownership changes structure. "In Anthropic's testing on small
+  coding tasks, the model tended to add to the existing structure when the
+  prompt said nothing about ownership or presented the code base as someone
+  else's." With "You are the owner and long-term maintainer of this codebase,
+  and its design is up to you," the model consolidated duplicated code "in under
+  10 percent of runs without the sentence and in about 75 percent of runs with
+  it." The cost: "output tokens rose by about 70 to 80 percent and the model
+  made changes nobody had asked for," and "a closing PR summary from Claude
+  Fable 5.2 often left out small changes." A scope rule does not cancel it: the
+  model "still consolidated duplicated code in more than half of runs when 'No
+  drive-by refactors, renames or cleanups' appeared earlier in the same prompt."
+  On caution: "The model treats an instruction that contains 'never' as
+  absolute"; delete cautions "whose reason no longer holds, and rewrite absolute
+  rules with their scope and reason." It also lists harness lines to review:
+  standing delegation instructions, a token budget shown to the model, "treat
+  that answer as done" lines, "answer directly without deliberating," and hard
+  writing-style limits that make prose choppy. (source:
+  [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2),
+  sections "Say who owns the code", "Keep caution from piling up", "Review
+  prompts and harnesses designed for earlier models")
 - **Claude Code, "Work with Fable":** "Describe the outcome, not the steps."
   "Skip the verification reminders: it verifies its own work with less
   prompting, so reminders to test or check are usually unnecessary." (source:
@@ -745,6 +765,35 @@ unless noted.
 - About 2026-09-01 (v2.1.257): Fable 5.1.
 - 2026-09-18 (v2.1.277): native AGENTS.md.
 - 2026-09-22 (v2.1.280): Opus 5.5 default; `/memory` lists AGENTS.md.
+- November 2026: Fable 5.2 prompting guide adds "Say who owns the code".
+
+## Field notes: a 14-file audit (November 2026)
+
+One audit of a production monorepo with 14 `AGENTS.md` files (1,543 lines), run
+on Fable 5.2 with an independent panel review after each round.
+
+- **The honest cut was about 20 percent** (1,543 to 1,249 lines). A 30 percent
+  target was set first; reaching it would have removed rules about money, schema
+  locks and test fixtures that no lint rule or test reports.
+- **False covers were the most common defect.** The author claimed "a test
+  fails" or "lint enforces it" for rules the test or lint did not check: a
+  coverage test said to check a column helper it never reads, and a
+  `.claude/settings.json` deny that binds only Claude Code. Each needed the rule
+  restored or the claim corrected.
+- **Dropped qualifiers changed meaning.** "When the row is unlocked", "only the
+  JavaScript and TypeScript files" and "or in the same `ALTER TABLE`" fell out
+  in the first pass; each made a rule claim more than the code does.
+- **Rewritten examples invented paths.** One example subpath did not exist, and
+  one helper was attributed to the wrong module.
+- **Readers cite headings and line numbers.** A lint failure message, a test
+  config, CI path filters and two runbooks quoted the files. Keeping headings
+  avoided breakage; two runbook citations by line number were already stale.
+- **New rules can contradict old ones.** "Record the option not taken" fought
+  "rejected approaches stay out of code comments", and the ownership sentence
+  fought "keep the PR small". Both needed one more clause.
+- **Review rounds converged.** Round one found about fifteen losses and wrong
+  claims; round two found wording only. A later human review found two more
+  wrong claims, both about what a test checks.
 
 ## Corrections to the May 2026 revision
 

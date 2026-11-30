@@ -34,7 +34,7 @@ Every line in an instruction file is one of two things:
   "always run the tests", "double-check your work", "be thorough", "do not use
   bullet points", "act like a senior engineer", "CRITICAL: you MUST". These
   lines rot on every model release. On Claude 5 generation models (Opus 5 and
-  5.5, Sonnet 5, Fable 5 and 5.1) they cause over-verification, literal
+  5.5, Sonnet 5, Fable 5, 5.1 and 5.2) they cause over-verification, literal
   over-compliance, and contradictions with the model's own system prompt.
 
 Anthropic removed over 80% of Claude Code's system prompt for Opus 5 and Fable 5
@@ -333,6 +333,59 @@ session goes to a venue that loads on demand or enforces deterministically:
 - **Failure-driven rules.** Added because Claude failed at something specific,
   with a short reason.
 
+## Three rules most repos should add
+
+Fable 5.2 and later models change what a few lines are worth. Propose these
+three for a team repo. Skip one only when the user says the repo does not want
+it.
+
+### Ownership, with its limits
+
+Anthropic's Fable 5.2 guide measured one sentence. Without it, the model adds to
+the existing structure and copies duplicated code. With it, the model
+consolidated duplicated code in about 75 percent of runs, against under 10
+percent without it:
+
+```text
+You are the owner and long-term maintainer of this codebase, and its design is up to you.
+```
+
+The cost is real: 70 to 80 percent more output tokens, changes nobody asked for,
+and PR summaries that leave out small changes. A scope rule does not cancel the
+sentence. So write it with its limits, in the root file:
+
+- One or two sentences on what ownership means: consolidate duplicated code, fix
+  a related defect, do not copy a bad pattern because it is there.
+- The changes that are never a side effect. Name them for the repo: auth, money,
+  schema and migrations, the public API, new dependencies. When a limit stops a
+  fix, the agent reports the defect (PR description or ticket) instead.
+- A cleanup larger than the task goes in its own PR. Without this line, the
+  sentence fights any "one change per PR" or "keep PRs small" rule.
+- The PR description lists each change the task did not ask for, however small.
+  This is the counter to the summaries that drop small changes.
+
+Leave the sentence out where the user owns the code and wants it changed as
+little as possible, such as a vendored library or a client's repo.
+
+### Decisions carry their reason
+
+When the agent records a decision (PR description, commit body, ADR, ticket), it
+gives the reason and the option it did not take. A decision without its reason
+cannot be judged or reversed later. Check this against the repo's comment rules:
+most say that rejected approaches stay out of code comments. If so, a code
+comment gives the reason only, and the option not taken goes in the PR or commit
+body. Two rules that disagree get resolved at random.
+
+### Output changes show an example
+
+A PR that changes output (an API response, CLI output, a webhook body, a log
+line, an email, a chat message) shows one or two real examples, before and
+after, in a `diff` code block, from a run, with customer data removed. A
+reviewer can then judge the change without running the code. Point UI changes at
+the repo's screenshot rule instead of repeating it. Add the same ask to
+`.github/PULL_REQUEST_TEMPLATE.md` when the repo has one, so an agent that fills
+in only the template still sees it.
+
 ## What wastes the budget
 
 Cut these, especially when auditing an existing file:
@@ -355,9 +408,23 @@ Cut these, especially when auditing an existing file:
   "follow DRY".
 - **Duplicates of README, package.json, tsconfig, or CI config.**
 - **Contradictions.** Two rules that disagree, or a rule that fights the model's
-  own defaults. Resolve or delete.
+  own defaults. Resolve or delete. Check each new rule you add against the rules
+  already there.
+- **Caution that piled up.** Lines added after one bad session ("never retry",
+  "stop at the first error", "ask before you edit anything"). Fable 5.2 follows
+  them closely and asks for approval it does not need. Delete a caution whose
+  reason is gone; check the code before you decide it is gone.
+- **Bare `never` rules.** The model treats `never` as absolute. Rewrite it with
+  its scope and reason ("ask for approval before deleting files"), and name the
+  routine steps that need no approval.
+- **Harness lines written for earlier models.** Standing instructions to
+  delegate, a token budget shown to the model, "answer without deliberating",
+  and hard style limits ("one instruction per sentence, 20 words or fewer"),
+  which make Fable 5.2 prose choppy.
 
-When in doubt, cut it and let the user ask for it back.
+When in doubt, cut it and let the user ask for it back. In a file with incident
+history, list what you cut (see "Handling an existing bloated file") so the user
+can.
 
 ## Writing patterns
 
@@ -420,6 +487,12 @@ file into context every session.
 gotchas are real. Over 120 is a red flag. Anthropic's ceiling is 200 lines per
 file; its own docs example is seven lines.
 
+A mature repo whose rules each trace to an incident (money, auth, schema,
+customer data) can need more, and nested files carry most of it. Do not cut a
+rule only to reach a number. In one 14-file monorepo audit, about 20 percent was
+the honest cut; a 30 percent target would have removed rules that guard real
+incidents. Say in the PR where you stopped and why.
+
 Headings: H1 for the title, H2 for sections, H3 rarely, never deeper. Keep
 Markdown structure; headers and bullets are parsing landmarks.
 
@@ -437,6 +510,8 @@ Claude "surprisingly good" at something the file nags about, run this pass:
    tool's own config file.
 5. Run a few real tasks. Add a line back only when the model repeatedly stumbles
    on the same thing, and add the reason with it.
+6. On Fable 5.2 or later, propose the rules in "Three rules most repos should
+   add".
 
 This is the Claude Code team's own method: delete, use it, add back what the
 model demonstrably needs. Boris Cherny's advice is to do it every six months.
@@ -458,6 +533,35 @@ back by observation, so sort before you delete.
 7. Remove old workarounds: `SessionStart` hooks that print `AGENTS.md`, prose
    pointers, verbatim duplicates, symlinks.
 
+### Cut without losing a rule
+
+A large file set with incident history breaks in quiet ways when you cut it.
+Each step below matches a loss that review found in a 14-file audit:
+
+- **Find the readers first.** Tests, CI path filters, lint messages, runbooks
+  and code comments quote `AGENTS.md` headings, text and line numbers. Run
+  `grep -rn "AGENTS.md" --exclude-dir=node_modules .` before you rename or
+  remove a heading. Keep the headings they name. Change a citation by line
+  number (`AGENTS.md:148-150`) to cite the section by name.
+- **Keep a removed-rules table.** For each rule you remove or merge: the file,
+  the rule in a few words, and what covers it now. Put it in the PR. It lets the
+  user put a rule back.
+- **Check every cover you claim.** "Lint enforces it" holds only when the rule
+  is at `error` for that path and its message says what to do. "A test fails"
+  holds only when you read the test and it checks that case. A
+  `.claude/settings.json` deny binds Claude Code only; other tools read the
+  prose. False covers were the most common defect in the audit.
+- **Keep the qualifiers.** Shortening drops the words that bound a rule ("when
+  the row is unlocked", "JavaScript and TypeScript files", "or in the same
+  statement"). Without them the rule says more than the code does. Compare each
+  shortened sentence with the original.
+- **Check each path and example you write.** A rewritten example often names a
+  module, export or page that does not exist. Resolve each one.
+- **Review against the original.** Have an independent reviewer compare each
+  file with its last committed version and look for lost rules, wrong claims and
+  contradictions. In the audit, the first review round found about fifteen
+  losses that the author had missed.
+
 ## Final checks
 
 Re-read the draft against this list before writing:
@@ -473,7 +577,14 @@ Re-read the draft against this list before writing:
 - [ ] No directory trees, dependency lists, style-guide content, or code
       snippets a linter or the repo already covers.
 - [ ] No duplicated rules at the top and bottom.
-- [ ] Under 120 lines, target 30 to 60.
+- [ ] Under 120 lines, target 30 to 60, unless each extra line guards a real
+      incident; the PR says why.
+- [ ] Team repo: the ownership sentence with its limits, the
+      list-unasked-changes rule, the decision-reason rule, and the
+      output-example rule are there, or the user declined them.
+- [ ] Existing file: each removed rule is in a removed-rules table, each claimed
+      cover is checked, and no heading or line that another file cites was
+      renamed or moved without updating it.
 - [ ] Monorepo: root has only cross-cutting rules; nested files hold the rest;
       no root `CLAUDE.md` unless every nested `AGENTS.md` has its own import.
 - [ ] Wiring decided and stated: `AGENTS.md` only, or `@AGENTS.md` import with
