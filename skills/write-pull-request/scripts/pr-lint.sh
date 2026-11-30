@@ -87,7 +87,8 @@ esac
 
 # ----------------------------------------------------------------- body --
 
-if [ -z "${body//[[:space:]]/}" ]; then
+# tr, not ${body//[[:space:]]/}: bash 3.2 (macOS) takes minutes on a 16 KB body.
+if [ -z "$(printf %s "$body" | tr -d '[:space:]')" ]; then
   err "body is empty"
   exit 1
 fi
