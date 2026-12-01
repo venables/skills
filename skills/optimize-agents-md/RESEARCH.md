@@ -523,10 +523,24 @@ unless noted.
   (default), `claude-md-and-agents-md` (both, each directory's CLAUDE.md first;
   an AGENTS.md already imported or symlinked is not read twice), `claude-md`,
   `managed-only`. In settings files it lives under
-  `pluginConfigs["agents-md@builtin"].options.instructionFiles` and is honored
-  only in user, `--settings`, or managed settings. "Claude Code ignores it in
-  project and local settings files." A repo cannot commit the both-files mode
-  for its contributors.
+  `pluginConfigs["<plugin id>"].options.instructionFiles` and is honored only in
+  user, `--settings`, or managed settings. "Claude Code ignores it in project
+  and local settings files." A repo cannot commit the both-files mode for its
+  contributors.
+- **Plugin ID:** the Claude Code docs page "How Claude remembers your project"
+  ([memory docs](https://code.claude.com/docs/en/memory#choose-which-instruction-files-load))
+  names `cc-plugin-agents-md@builtin`: "Before v2.1.285, the plugin's ID was
+  `agents-md@builtin`, and Claude Code ignored an entry under
+  `cc-plugin-agents-md@builtin`. ... Claude Code v2.1.285 and later reads an
+  entry under either ID." The plugin's own README
+  ([`mods/agents-md`](https://github.com/anthropics/claude-code/tree/main/mods/agents-md))
+  still shows only `agents-md@builtin`, and keys it `agents-md` when the plugin
+  runs from `--plugin-dir`. So `agents-md@builtin` works on every version that
+  reads AGENTS.md; use `cc-plugin-agents-md@builtin` only where every machine
+  runs v2.1.285 or later. The README also says the option was first keyed
+  `projectInstructions` (`claude`, `agents-fallback`, `both`, `none`), which is
+  still honored until `instructionFiles` is set to a value other than the
+  default.
 - **Unavailable:** before v2.1.277; sessions that don't fetch feature flags
   (Amazon Bedrock, other third-party providers, telemetry disabled); the first
   session after install or upgrade; the built-in `agents-md` plugin disabled.
