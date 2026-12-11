@@ -31,6 +31,15 @@ You work **in place**, on the current checkout (a normal clone or a git
 worktree — `babysit-my-prs` calls this skill once per branch inside a
 dedicated worktree). You never create or switch worktrees yourself.
 
+## Scope
+
+The PR's scope does not change while you babysit it. The merge, the
+comment fixes and the CI fix each serve the change the PR already
+makes. None of them adds to it. `pr-comment-handler` holds review
+comments to that scope and defers the rest. Do not reverse its
+deferrals to satisfy a reviewer. For conflicts and CI, make the smallest
+change that makes the PR mergeable and green again.
+
 ## Language
 
 `pr-comment-handler` writes the thread replies and holds itself to
@@ -137,6 +146,8 @@ A compact summary of this PR:
 - **Conflicts:** what the merge resolution did, or "no conflicts".
 - **Comments:** what `pr-comment-handler` reported — fixed / deferred /
   declined counts, the commit range, any Linear links — or "no comments".
+  Copy its **Deferred, no ticket** list under **Needs a human**, so a
+  person files those follow-ups.
 - **CI:** what `fix-ci` reported — what failed, the root cause, the fix,
   and the final check status — or "CI green".
 - **Needs a human:** anything you stopped on (divergent conflict, dirty
@@ -164,6 +175,7 @@ judgment — let them. Escalate only the PR-level blockers above.
 | Mistake                                         | Reality                                                                 |
 | ----------------------------------------------- | ----------------------------------------------------------------------- |
 | Re-deriving the comment fix/reply/resolve logic | That is `pr-comment-handler`'s job — invoke it                          |
+| Fixing every comment to clear the inbox         | A comment outside the PR's scope is deferred, not fixed                 |
 | Re-deriving the CI diagnose/fix logic           | That is `fix-ci`'s job — invoke it                                      |
 | Checking CI before pushing comment fixes        | Fix CI last, so it reflects the PR's real final state                   |
 | Disabling a test / lint-ignore to get CI green  | Stop and ask — never loosen config to pass a check                      |

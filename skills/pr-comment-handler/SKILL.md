@@ -112,6 +112,53 @@ gh api graphql -F threadId="<thread_id>" -f query='
   }'
 ```
 
+## Hold the PR to its scope
+
+A review can ask for more than the PR set out to do. A fix for that
+comment makes the PR larger. The next review reads the new lines and
+asks for more. This loop is scope creep, and you stop it here.
+
+**The scope** is the PR's goal and its diff. The title, the body and
+any linked issue state the goal. Read them before you decide on any
+comment:
+
+```bash
+gh pr view <pr> --json title,body,files
+```
+
+**Fix** a comment only when both of these are true:
+
+- It names a defect in code this PR adds or changes, or a defect this
+  PR causes in other code (a caller it breaks, a test that now fails).
+- The fix serves the PR's goal and is about the size of the defect.
+
+**Defer** the comment (or decline it, when it is wrong) when the fix
+would do one of these:
+
+- Change a file the diff does not touch, unless this PR broke that file.
+- Add a feature, an option, a flag, a config key, or an abstraction that
+  the PR did not set out to add.
+- Refactor, rename, or restyle code that the PR only moves, reads or
+  calls.
+- Fix a defect that was there before this PR, in code the PR does not
+  change. Check with `git blame` or the base branch.
+- Add or upgrade a dependency, or change a public API, a schema or a
+  stored format beyond what the PR already changes.
+- Be larger than the PR's own change in that place.
+
+Use this test when you are not sure: if the PR merges without this fix,
+does it ship a defect that the PR itself adds? If not, the comment is a
+follow-up, even when the idea is good.
+
+- **The reviewer asks for a larger fix than the defect needs.** Fix the
+  defect with the smallest change. Say in the reply that you made the
+  smaller fix, and why. Defer the rest if it is worth doing.
+- **The comment is on lines that an earlier fix added.** Use the same
+  test. The fix is part of the PR, but "now also handle X" is new scope.
+- **A nit** (a name, a style point, the words of a code comment) on a
+  changed line: fix it when the change is a few lines in the same place.
+  Otherwise decline it in one sentence.
+
 ## How to work
 
 1. **Find the PR.** Usually unstated — auto-detect from the branch
@@ -127,9 +174,11 @@ gh api graphql -F threadId="<thread_id>" -f query='
    moot — say so and resolve), and the actual code at `path:line`. The
    code often settles it. Then pick the path that's true, not the one
    that's least work:
-   - **Fix it** when the comment points at a real, in-scope problem.
-     Follow the _spirit_ of the comment — reviewers locate problems more
-     reliably than they prescribe solutions.
+   - **Fix it** when the comment points at a real problem that passes
+     the scope test in "Hold the PR to its scope" below. Follow the
+     _spirit_ of the comment — reviewers locate problems more reliably
+     than they prescribe solutions — but fix only the problem, never a
+     larger design the reviewer suggests around it.
    - **Resolve it as already-addressed** when the concern is genuinely
      handled in the current code — fixed in an earlier commit, made moot
      by another change, or the author already said "fixed in <sha>." You
@@ -141,17 +190,20 @@ gh api graphql -F threadId="<thread_id>" -f query='
      verify against the current code and resolve; only if it went
      outdated for an unrelated reason and the concern still stands do you
      treat it as a live comment.
-   - **Defer it** when the fix is genuinely worth doing but doesn't
-     belong in this PR (a broader refactor, a follow-up feature, a
-     piggy-backed "we should also..."). File a Linear ticket so it isn't
-     lost.
+   - **Defer it** when the fix is genuinely worth doing but fails the
+     scope test (a broader refactor, a follow-up feature, a piggy-backed
+     "we should also..."). File a Linear ticket so it isn't lost. A good
+     idea is still a deferral when it is outside the PR's goal.
    - **Decline it** when the comment is wrong or misguided. A clear "no,
      because X" respects the reviewer more than a silent non-fix or a
      hedge.
 
-3. **Make the fixes and push.** Commit each fix on its own — one logical
-   change per commit, conventional-commit form, scope matching the repo's
-   `git log` convention. Reference the comment in the body. Then push, so
+3. **Make the fixes and push.** Make the smallest change that answers
+   the comment. Do not clean up, rename, or refactor the code around it:
+   the next review reads every line you add. Commit each fix on its own
+   — one logical change per commit, conventional-commit form, scope
+   matching the repo's `git log` convention. Reference the comment in
+   the body. Then push, so
    your reply can point at a real, fetchable SHA. The user wants this run
    autonomously: commit and push without a checkpoint unless they asked
    you to hold. Run cheap correctness checks (typecheck, the nearest test
@@ -225,9 +277,9 @@ gh api graphql -F threadId="<thread_id>" -f query='
    hand.
 
 6. **Report back** — a short summary: counts of fixed / deferred /
-   declined, the commit range you pushed, the Linear links you filed, the
-   reviewers you re-requested, and anything that errored and needs a
-   human.
+   declined, the commit range you pushed, the Linear links you filed,
+   the comments deferred with no ticket, the reviewers you re-requested,
+   and anything that errored and needs a human.
 
 ## Linear tickets (for deferrals)
 
@@ -243,6 +295,16 @@ re-ask per comment. Each ticket:
 
 If the Linear MCP isn't available, you can still fix and decline; tell
 the user which comments you'd have deferred so they can file them.
+
+**When no person can answer, do not ask.** An unattended run has nobody
+to answer, for example autoreview's autofix (its prompt asks for an
+`autoreview-task` block). Use the Linear team that the repo's
+`CLAUDE.md` or `AGENTS.md` names, if one does. If none names a team, or
+Linear is not reachable, file nothing. Reply `Out of scope for this PR:
+<reason>. This is a follow-up for the author to file.` Then resolve the
+thread, and list the comment URL in the report under **Deferred, no
+ticket**. A missing ticket is never a reason to fix an out-of-scope
+comment.
 
 ## Worth knowing
 
@@ -267,6 +329,12 @@ the user which comments you'd have deferred so they can file them.
   dismisses it. The label on the PR stays red after the re-request; the
   reviewer's queue is where it shows. Never dismiss the review yourself
   to clear the label: the block is the reviewer's to lift.
+- **Do not reverse your own answer on a later run.** A thread you
+  declined can still be open, and a later run sees it again. If the
+  last reply is the PR author's decline or deferral, and no reviewer has
+  replied since, the thread is answered: skip it. Do not fix it now. A
+  new reply from a reviewer is a new comment: judge it again by the
+  scope test.
 - **Resolve only what you genuinely handled.** Don't resolve a thread you
   declined if you think the reviewer may reasonably push back — leave that
   one open after replying so they can respond. But an already-addressed
