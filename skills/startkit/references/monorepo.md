@@ -5,13 +5,13 @@ that the monorepo variant is not filled in yet.
 
 Intended deltas over the base (to implement later):
 
-- Root `pnpm-workspace.yaml` gains a `packages:` glob (`apps/*`, `packages/*`)
-  alongside the base security settings.
+- Root `package.json` gains a `workspaces` array (`apps/*`, `packages/*`). The
+  root `bunfig.toml` keeps the base install, lint, and format settings.
 - Root `package.json` is private, holds only workspace-wide scripts, and
-  delegates `check`/`test`/`build` to a task runner (turbo or `pnpm -r`).
+  delegates `verify`/`build` to the packages (`bun run --filter '*'` or turbo).
 - `apps/` for deployables, `packages/` for shared libs; each package carries its
   own minimal `package.json` and extends a shared `tsconfig.base.json`.
-- Shared config lives in a `packages/config` (or `tooling/`) package so
-  `.oxlintrc.json`, `tsconfig.base.json`, and `vitest` setup are defined once.
-- CI runs the task runner's `check` across the graph with remote caching off by
-  default.
+- `bun lint` and `bun fmt` use the nearest `bunfig.toml` with their section, so
+  the root file covers every package.
+- CI runs `verify` across all packages. If turbo is used, remote caching is off
+  by default.
