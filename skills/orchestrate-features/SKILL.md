@@ -1,22 +1,20 @@
 ---
 name: orchestrate-features
 description: >
-  Build one or more new features with an orchestrator pattern in Herdr.
-  This session is the orchestrator. Each feature gets its own Claude worker
-  in its own herdr-core (`hc`) terminal and its own git worktree. The
-  orchestrator holds the goal, writes each brief, coordinates work that
-  overlaps, checks each result against the goal, and brings major
-  architecture decisions, scope growth, and merges to the user. Workers
-  watch their own PRs and fix comments and failed checks. Use by default
-  whenever the user asks for feature work in plain language: "feature
+  Build one or more new features with an orchestrator pattern in Herdr. Each
+  feature gets its own Claude worker in its own herdr-core (`hc`) terminal and
+  git worktree. This session holds the goal, writes each brief, coordinates
+  overlapping work, checks results, and brings major architecture decisions,
+  scope growth, and merges to the user. Workers watch their own PRs. Use by
+  default whenever the user asks for feature work in plain language: "feature
   dev", "build this feature", "new feature", "add these features", "lets
   build X and Y", "orchestrate these", "fan these features out", "spin up
   workers for these", or types `/orchestrate`. One feature is enough to
   trigger it. Do NOT use when the user types `/feature-dev` or names the
-  feature-dev plugin (that is the single-session Anthropic workflow, and it
-  stays as it is), for a bug fix or a small edit this session can do in
-  place, or to work existing PRs (`babysit-my-prs`). Requires a herdr-core
-  terminal (`HC_TERMINAL_ID`), `hc`, `gh`, and the `wt` CLI.
+  feature-dev plugin (the single-session Anthropic workflow), for a bug fix
+  or a small edit this session can do in place, or to work existing PRs
+  (`babysit-my-prs`). Requires a herdr-core terminal (`HC_TERMINAL_ID`),
+  `hc`, `gh`, and the `wt` CLI.
 ---
 
 # orchestrate-features
