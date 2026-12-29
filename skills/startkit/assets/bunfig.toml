@@ -1,0 +1,43 @@
+# https://bun.com/docs/runtime/bunfig
+
+[install]
+# Pin exact versions on install, no caret ranges.
+exact = true
+# Skip package versions published in the last day (seconds).
+minimumReleaseAge = 86400
+
+[lint]
+typeAware = true
+ignorePatterns = ["**/*.gen.ts"]
+
+[lint.categories]
+correctness = "error"
+perf = "warn"
+suspicious = "warn"
+
+[lint.rules]
+eqeqeq = ["error", "smart"]
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-misused-promises" = "error"
+"@typescript-eslint/no-unnecessary-type-assertion" = "error"
+
+[[lint.overrides]]
+files = ["**/*.test.ts"]
+rules = { "@typescript-eslint/no-explicit-any" = "off" }
+
+[[lint.overrides]]
+files = ["**/*.d.ts"]
+rules = { "import/no-unassigned-import" = "off" }
+
+[fmt]
+semi = false
+singleQuote = false
+trailingComma = "none"
+tabWidth = 2
+printWidth = 80
+proseWrap = "always"
+sortImports = true
+ignorePatterns = ["**/*.d.ts", "**/*.gen.ts"]
+
+[fmt.sortPackageJson]
+sortScripts = true
