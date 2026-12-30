@@ -29,7 +29,7 @@ Whatever it decides per comment, it holds to three things:
 - **Each reply carries an answer** — the fix and its commit SHA, the Linear ticket link, or an honest rationale for not fixing.
 - **Handled threads get resolved.**
 
-Everything else — which comments deserve a fix, what the fix is, what's out of scope — is left to the model's judgment.
+Everything else — which comments deserve a fix and what the fix is — is left to the model's judgment, inside one limit: a review does not grow the PR. A fix must answer a defect that the PR adds, with the smallest change. A request for more (a new option, a refactor of code the PR only calls, a defect that was there before) is deferred to a Linear ticket. On an unattended run with no Linear team to use, the reply marks the comment as a follow-up and the report lists it.
 
 ## What it does
 

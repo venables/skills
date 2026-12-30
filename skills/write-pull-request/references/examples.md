@@ -4,16 +4,17 @@ Every "before" is a real shape you will produce if you skip the skill.
 
 ## 1. Title
 
-| Before                                                                | Why it fails                                                                | After                                                    |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `fixed the bug where users couldnt login sometimes`                   | past tense, 49 chars of vagueness, no cause                                 | `fix: stop login retries failing on expired tokens`      |
-| `fix: CHK-1042`                                                       | the ticket carries the meaning; says nothing offline                        | `fix: stop double-charging cards on retried checkouts`   |
-| `Updates to the auth module.`                                         | not imperative, trailing period, names no change                            | `refactor: move token refresh into the auth client`      |
-| `WIP`                                                                 | says nothing, survives forever in history                                   | `test: add a failing test for the null-session path`     |
-| `refactor(api): restructure the response serialization layer`         | 58 chars, noun cluster of 4                                                 | `refactor: extract the response serializer from the API` |
-| `feat: wire up the new endpoint`                                      | describes the implementation, not the effect                                | `feat: let admins export a team's invoices as CSV`       |
-| `Fix flaky auth test race condition handling`                         | five-word noun cluster wearing a verb                                       | `fix: the race between login and token refresh`          |
-| `fix: name the wallet limit requester by ID in the staff Slack alert` | `requester` is a noun coined from the code; `name ... by ID` is code jargon | `fix: use IDs in the wallet limit increase Slack alert`  |
+| Before                                                                | Why it fails                                                                | After                                                                      |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `fixed the bug where users couldnt login sometimes`                   | past tense, 49 chars of vagueness, no cause                                 | `fix: stop login retries failing on expired tokens`                        |
+| `fix: CHK-1042`                                                       | the ticket carries the meaning; says nothing offline                        | `fix: stop double-charging cards on retried checkouts`                     |
+| `Updates to the auth module.`                                         | not imperative, trailing period, names no change                            | `refactor: move token refresh into the auth client`                        |
+| `WIP`                                                                 | says nothing, survives forever in history                                   | `test: add a failing test for the null-session path`                       |
+| `refactor(api): restructure the response serialization layer`         | 58 chars, noun cluster of 4                                                 | `refactor: extract the response serializer from the API`                   |
+| `feat: wire up the new endpoint`                                      | describes the implementation, not the effect                                | `feat: let admins export a team's invoices as CSV`                         |
+| `Fix flaky auth test race condition handling`                         | five-word noun cluster wearing a verb                                       | `fix: the race between login and token refresh`                            |
+| `fix: name the wallet limit requester by ID in the staff Slack alert` | `requester` is a noun coined from the code; `name ... by ID` is code jargon | `fix: use IDs in the wallet limit increase Slack alert`                    |
+| `fix(oauth2): use the promoted user for the email verification gate`  | says which variable the fix reads; the reader cannot tell what was broken   | `fix(oauth2): stop refusing sign-in after the provider verifies the email` |
 
 Test each one: "If applied, this PR will **stop double-charging cards on retried checkouts**." The sentence holds.
 
@@ -23,11 +24,11 @@ Then read it cold. A teammate who has not seen the code knows what "the wallet l
 
 The first line of the body, above every heading. The change and the payoff, nothing else.
 
-| Before                                                       | After                                                                         |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Before                                                       | After                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `## Description` (body opens with a heading)                 | `Changes the flag fetch to one shared context so that /settings loads once.` |
 | `This PR refactors how the settings page loads its flags...` | `Changes the flag fetch to one shared context so that /settings loads once.` |
-| A three-sentence opening paragraph                           | One sentence; the detail lives in `Why`                                       |
+| A three-sentence opening paragraph                           | One sentence; the detail lives in `Why`                                      |
 
 ## 3. Body
 
@@ -35,10 +36,12 @@ The first line of the body, above every heading. The change and the payoff, noth
 
 ```markdown
 ## Description
+
 This PR does some cleanup of the settings page and also fixes a couple of
 bugs we found. Should be pretty straightforward to review!
 
 ## Testing
+
 Tested locally, works fine.
 ```
 
@@ -127,9 +130,9 @@ Closes BIL-88
 
 Three to seven top-level lines. Roll small related edits into one line; the diff already holds the file list.
 
-| Before                                                                                                 | After                                            |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Before                                                                                                | After                                            |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | `- Added a new deduplication step inside charge() that checks the idempotency key before calling out` | `- charge() deduplicates on the idempotency key` |
-| `- Updated tests`                                                                                      | `- Regression test for the retry path`           |
-| `- src/checkout/charge.ts, src/checkout/retry.ts`                                                      | `- Retried checkouts no longer double-charge`    |
-| Twenty lines, one per file touched                                                                     | Five lines, one per change a reader cares about  |
+| `- Updated tests`                                                                                     | `- Regression test for the retry path`           |
+| `- src/checkout/charge.ts, src/checkout/retry.ts`                                                     | `- Retried checkouts no longer double-charge`    |
+| Twenty lines, one per file touched                                                                    | Five lines, one per change a reader cares about  |

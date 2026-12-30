@@ -6,6 +6,7 @@
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
+    "types": ["bun"],
     "allowJs": true,
     "resolveJsonModule": true,
     // Bundler mode
