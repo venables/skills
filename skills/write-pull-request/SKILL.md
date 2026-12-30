@@ -5,7 +5,7 @@ description: Write and open a GitHub pull request for the current work. The titl
 
 # write-pull-request
 
-Write one pull request that a reviewer can scan under the worst conditions: tired, on a phone, months later, with no author to ask. The diff is the *how*. The title and body hold what the diff cannot: the change in one line, the reason, the decisions, the proof that it works, and the risk. In as few words as that takes.
+Write one pull request that a reviewer can scan under the worst conditions: tired, on a phone, months later, with no author to ask. The diff is the _how_. The title and body hold what the diff cannot: the change in one line, the reason, the decisions, the proof that it works, and the risk. In as few words as that takes.
 
 Language contract: [references/language.md](references/language.md). Before and after: [references/examples.md](references/examples.md). Mechanical gate: `scripts/pr-lint.sh`.
 
@@ -33,7 +33,7 @@ git diff "origin/$base...HEAD" --stat
 git diff "origin/$base...HEAD"
 ```
 
-Derive everything from the real work. A body written from memory of the conversation drifts from what shipped. If you cannot state *why* the change exists after reading the diff, you do not understand it yet. Read it again; do not write a longer body.
+Derive everything from the real work. A body written from memory of the conversation drifts from what shipped. If you cannot state _why_ the change exists after reading the diff, you do not understand it yet. Read it again; do not write a longer body.
 
 ### 3. Push
 
@@ -56,9 +56,11 @@ When the repo ships a template, its sections win over the body shape in step 6. 
 One line that tells someone scanning a list of PRs what changed, without opening it.
 
 - Keep the repo's conventional-commit prefix when it uses one (`feat:`, `fix:`, `refactor:`, ...). The text after the prefix reads like a sentence a person would say.
-- Test it: **"If applied, this PR will ___."** If the sentence breaks, the title is wrong.
-- Target 50 characters after the prefix. Hard limit 72 for the whole line; a squash merge makes it the commit subject.
+- Test it: **"If applied, this PR will \___."** If the sentence breaks, the title is wrong.
+- Target 50 characters after the prefix. There is no hard limit: a clear title that is long is better than a short title that is vague. A squash merge makes it the commit subject.
 - Say what changed and, where it fits, the effect. Do not describe the implementation.
+- Describe the symptom or the change in behavior, as the person who uses the product sees it. For a bug fix, name what went wrong and for whom: the error they got, the wrong result, the step that failed. The variable, function, or mechanism that you changed belongs in `Why`.
+- Check it against the tests you wrote. A good test name says the behavior (`creates a session once the provider verifies the email`). If the title says something else, the title describes the code.
 - Banned: a trailing period, emoji, `[tags]`, and a ticket ID, codename, or file path carrying the meaning.
 - Banned first words: `Added`, `Adds`, `Fixed`, `Fixes`, `Updated`, `Updates`, `Changes`, `WIP`, `Misc`, `Various`, `Cleanup`.
 
@@ -69,13 +71,14 @@ One line that tells someone scanning a list of PRs what changed, without opening
 - Prefer plain verbs: `use`, `show`, `hide`, `stop`, `let`, `add`, `remove`, `send`. A verb with a special meaning in the code (`name`, `route`, `wire`, `gate`) reads as jargon outside it.
 - The test: read the title to a teammate who works on another part of the product. If they ask "what is that?" about any word, rewrite it.
 
-| Instead of                                                            | Write                                                   |
-| --------------------------------------------------------------------- | ------------------------------------------------------- |
-| `fix: CHK-1042`                                                       | `fix: stop double-charging cards on retried checkouts`  |
-| `fix: patch the retry handler`                                        | `fix: stop double-charging cards on retried checkouts`  |
-| `refactor: update auth.ts`                                            | `refactor: move session checks into one middleware`     |
-| `feat: wire up the new endpoint`                                      | `feat: let admins export a team's invoices as CSV`      |
-| `fix: name the wallet limit requester by ID in the staff Slack alert` | `fix: use IDs in the wallet limit increase Slack alert` |
+| Instead of                                                            | Write                                                                      |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `fix: CHK-1042`                                                       | `fix: stop double-charging cards on retried checkouts`                     |
+| `fix: patch the retry handler`                                        | `fix: stop double-charging cards on retried checkouts`                     |
+| `refactor: update auth.ts`                                            | `refactor: move session checks into one middleware`                        |
+| `feat: wire up the new endpoint`                                      | `feat: let admins export a team's invoices as CSV`                         |
+| `fix(oauth2): use the promoted user for the email verification gate`  | `fix(oauth2): stop refusing sign-in after the provider verifies the email` |
+| `fix: name the wallet limit requester by ID in the staff Slack alert` | `fix: use IDs in the wallet limit increase Slack alert`                    |
 
 ### 6. Write the body
 
@@ -145,7 +148,7 @@ Give the user the PR URL and a one-line summary. If CI runs on the repo, note th
 ## Non-negotiables
 
 1. Read the diff before you write one word. Memory of the conversation is not a source.
-2. The title passes the imperative test, fits 72 characters, and uses only nouns a cold reader already knows.
+2. The title passes the imperative test, says the symptom or the change in behavior, and uses only nouns a cold reader already knows.
 3. The body opens with the overview line and fits on one screen. Cut before you bold.
 4. `Why` states the problem or goal and the reason for this solution. A PR with no why is not ready.
 5. `How to verify` names what you ran and what a reviewer should see. Unverified work is not a contribution.
@@ -160,6 +163,7 @@ Give the user the PR URL and a one-line summary. If CI runs on the repo, note th
 | Opening the PR from `main`                  | Stop and branch first; never push to the default branch to open a PR |
 | Title names a ticket or file                | Say what changed and its effect in plain language                    |
 | Title uses a noun coined from the code      | Name the thing as the reader meets it: the alert, screen, or command |
+| Title says which code the fix touches       | Say the symptom: what failed, and for whom. The cause goes in `Why`  |
 | Body opens with a heading                   | The first line is the overview: `Changes X so that Y`                |
 | A 20-line `Changes` list                    | Three to seven top-level lines; roll the small edits up              |
 | A `Changes` list of long paragraphs         | One short line per change; the prose belongs in `Why`                |

@@ -50,8 +50,7 @@ n=${#title}
 s=${#subject}
 printf 'Title (%d chars): %s\n' "$n" "$title"
 
-[ "$n" -gt 72 ] && err "title is $n chars (hard limit 72)"
-if [ "$s" -gt 50 ] && [ "$n" -le 72 ]; then
+if [ "$s" -gt 50 ]; then
   if [ "$s" -eq "$n" ]; then warn "title is $n chars (target 50)"
   else warn "text after the prefix is $s chars (target 50)"; fi
 fi

@@ -25,7 +25,7 @@ Ask Claude Code in plain English once the work is committed:
 
 ## The rules, compressed
 
-Title: imperative (`If applied, this PR will ___`), repo prefix kept, target 50 chars after it, hard limit 72, no period, no emoji, no ticket ID or file path carrying the meaning. Body: an overview line above every heading (`Changes X so that Y`), then `Why` (two or three short sentences, **key phrases in bold**), `Changes` (three to seven short lines), `Decisions` (one bullet per real tradeoff; delete when there were none), `How to verify` (numbered steps with the expected result), `Risk` (failure mode and rollback), `Closes ABC-123`. The whole body fits on one screen. No paragraph runs past three sentences without bold. Active voice, present tense, the change is the actor (never `we`), no `simply` / `just` / `leverage` / `This PR ...`.
+Title: imperative (`If applied, this PR will ___`), repo prefix kept, target 50 chars after it, no period, no emoji, no ticket ID or file path carrying the meaning. Body: an overview line above every heading (`Changes X so that Y`), then `Why` (two or three short sentences, **key phrases in bold**), `Changes` (three to seven short lines), `Decisions` (one bullet per real tradeoff; delete when there were none), `How to verify` (numbered steps with the expected result), `Risk` (failure mode and rollback), `Closes ABC-123`. The whole body fits on one screen. No paragraph runs past three sentences without bold. Active voice, present tense, the change is the actor (never `we`), no `simply` / `just` / `leverage` / `This PR ...`.
 
 Full contract: [`references/language.md`](./references/language.md). Before and after: [`references/examples.md`](./references/examples.md).
 
@@ -47,7 +47,7 @@ bash skills/write-pull-request/scripts/pr-lint.sh "<title>"                     
 bash skills/write-pull-request/scripts/pr-lint.sh --repo-template "<title>" body.md    # repo template in use
 ```
 
-Hard failures (exit 1): a title over 72 characters, a trailing period, emoji, `[tags]`, a bare ticket ID, a non-imperative first word, a body that opens with a heading instead of the overview line, a surviving template placeholder or HTML comment, an empty section, a missing section, a banned word, `we`, or a `This PR ...` opener. Warnings: a title over 50 characters after the prefix, a title naming a file, a `Changes` list over seven lines, a long or nested `Changes` line, a paragraph over three sentences with no bold, a sentence over 25 words, and unnumbered verification steps.
+Hard failures (exit 1): a trailing period, emoji, `[tags]`, a bare ticket ID, a non-imperative first word, a body that opens with a heading instead of the overview line, a surviving template placeholder or HTML comment, an empty section, a missing section, a banned word, `we`, or a `This PR ...` opener. Warnings: a title over 50 characters after the prefix, a title naming a file, a `Changes` list over seven lines, a long or nested `Changes` line, a paragraph over three sentences with no bold, a sentence over 25 words, and unnumbered verification steps.
 
 ## Gotchas
 
